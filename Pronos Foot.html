@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pronos Foot</title>
+<meta name="claude:search" content="Application de pronostics football par jour. Choisissez une date, ajoutez les matchs et obtenez les 7 meilleurs pronostics par match : victoire, double chance, buts, corners, tirs et buts par mi-temps, calculés avec un modèle de Poisson.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f7f4;--card:#fff;--tx:#14201a;--mu:#5d6b63;--ac:#0f9d58;--bd:#dde4df;--bar:#e4ebe6;--ok:#0f9d58;--mid:#d4a800;--hi:#e8710a;--bad:#d93025;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--card:#17211b;--tx:#e8f0ea;--mu:#93a39a;--ac:#34c77b;--bd:#26342b;--bar:#26342b;--ok:#34c77b;--mid:#f2c94c;--hi:#ff9f43;--bad:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#0e1511;--card:#17211b;--tx:#e8f0ea;--mu:#93a39a;--ac:#34c77b;--bd:#26342b;--bar:#26342b;--ok:#34c77b;--mid:#f2c94c;--hi:#ff9f43;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:14px;max-width:720px;margin-inline:auto}
+h1{font-size:22px;margin:4px 0 12px}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.nav input,.nav button,.f input,.f button{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.nav input{flex:1;min-width:0}
+button{cursor:pointer}.pri{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important;font-weight:600}
+.m{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
+.s{color:var(--mu);font-size:12px;margin:2px 0 8px}
+.p{padding:7px 0;border-top:1px solid var(--bd)}
+.p div:first-child{display:flex;justify-content:space-between;gap:8px}
+.p b{color:var(--ac);white-space:nowrap}
+.bar{height:5px;background:var(--bar);border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.c{font-size:11px;color:var(--mu)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.f label{font-size:12px;color:var(--mu);display:block}.f input{width:100%}
+.f .full{grid-column:1/-1}
+.note{font-size:12px;color:var(--mu);margin:14px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.chip{white-space:nowrap;padding:6px 11px;border:1px solid var(--bd);border-radius:20px;background:var(--card);color:var(--tx);font:inherit;font-size:13px}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lg{font-size:12px;font-weight:700;color:var(--ac);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.m.go{cursor:pointer}.top{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding-top:8px;font-size:14px}.top b{color:var(--ac)}
+.back{margin-bottom:10px;font:inherit;padding:8px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+select{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.tb{border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:13px}.tb h3{margin:0 0 4px;font-size:14px}.tb div{display:flex;justify-content:space-between;gap:6px;padding:2px 0}.tb b{color:var(--ac)}.h3{font-size:13px;font-weight:700;margin:12px 0 2px}
+.bd{display:inline-block;font:600 10px/1.6 system-ui,sans-serif;padding:0 7px;border-radius:10px;color:#fff;font-style:normal;vertical-align:middle}.bd.mid{color:#1b1b1b}
+.bd.ok{background:var(--ok)}.bd.mid{background:var(--mid)}.bd.hi{background:var(--hi)}.bd.bad{background:var(--bad)}
+.p.ok b,.v.ok{color:var(--ok)}.p.mid b,.v.mid{color:var(--mid)}.p.hi b,.v.hi{color:var(--hi)}.p.bad b,.v.bad{color:var(--bad)}
+.p.ok .bar i{background:var(--ok)}.p.mid .bar i{background:var(--mid)}.p.hi .bar i{background:var(--hi)}.p.bad .bar i{background:var(--bad)}
+.lgd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.warn{font-size:12px;border:1px solid var(--hi);border-radius:10px;padding:8px;margin-bottom:12px}
+.del{border:0;background:none;color:var(--mu);font-size:12px;padding:0}
+</style>
+</head>
+<body>
+<h1>⚽ Pronos Foot</h1>
+<div class="nav"><button id="pv">‹</button><input type="date" id="d"><button id="nx">›</button><button id="td">Aujourd’hui</button></div>
+<div class="lgd"><span class="bd ok">Fiable ≥ 72 %</span><span class="bd mid">Moyen 55–72 %</span><span class="bd hi">Risqué 40–55 %</span><span class="bd bad">Très risqué &lt; 40 %</span></div><div class="warn">⚠️ Même un pronostic « fiable » peut perdre (ex : 80 % = 1 fois sur 5 ça rate). Ne mise jamais plus que ce que tu peux te permettre de perdre.</div><div class="chips" id="chips"></div><div id="list"></div>
+<details><summary>➕ Choisir une confrontation (ex : Paris SG vs Paris FC)</summary>
+<div class="f">
+<div><label>Équipe domicile</label><input id="h" placeholder="Ex : Lyon"></div>
+<div><label>Équipe extérieur</label><input id="a" placeholder="Ex : Nice"></div>
+<div class="full"><label>Compétition</label><select id="lg"></select></div><button class="full pri" id="est">✨ Estimer les stats avec Claude</button>
+<div><label>Dom. buts marqués/match</label><input id="hgf" type="number" step="0.1" value="1.6"></div>
+<div><label>Ext. buts marqués/match</label><input id="agf" type="number" step="0.1" value="1.3"></div>
+<div><label>Dom. buts encaissés</label><input id="hga" type="number" step="0.1" value="1.2"></div>
+<div><label>Ext. buts encaissés</label><input id="aga" type="number" step="0.1" value="1.3"></div>
+<div><label>Dom. corners/match</label><input id="hc" type="number" step="0.1" value="5.5"></div>
+<div><label>Ext. corners/match</label><input id="ac" type="number" step="0.1" value="4.5"></div>
+<div><label>Dom. tirs/match</label><input id="hs" type="number" step="0.1" value="13"></div>
+<div><label>Ext. tirs/match</label><input id="as" type="number" step="0.1" value="11"></div>
+<button class="pri full" id="add">Ajouter et calculer</button>
+</div></details>
+<p class="note">Matchs réels chargés le 10/12/2026 (du 11 au 14/12) pour Premier League, La Liga, Bundesliga, Serie A et Ligue 1 ; probabilités de départ issues d’une source sportive, puis pronostics calculés avec un modèle statistique (corners et tirs : estimations génériques). La page ne se met pas à jour seule : demande-moi dans le chat de recharger les matchs. Aucun match chargé pour les coupes européennes (aucun cette semaine pour la Ligue des champions), l’Europa/Conference League, les coupes sud-américaines et africaines, l’Eredivisie, la Primeira Liga et le Brasileirão : ajoute-les à la main. Les niveaux de risque se basent uniquement sur la probabilité calculée. Aucune garantie de résultat, jouez avec modération.</p>
+<script>
+const $=id=>document.getElementById(id);
+const FX=`11|La Liga|Elche|Séville|24.2|26.7|49.1
+12|La Liga|Levante|Alavés|35.8|28.2|36
+12|La Liga|Villarreal|Rayo Vallecano|58|22.3|19.7
+12|La Liga|Málaga|Barcelone|5.1|8.8|86.1
+12|La Liga|Betis|Racing Santander|70.1|15.9|14
+13|La Liga|Atlético Madrid|Valence|73.4|16.7|9.9
+13|La Liga|Deportivo|Athletic Bilbao|29.1|28|42.9
+13|La Liga|Real Sociedad|Getafe|62.2|21.7|16.1
+13|La Liga|Real Madrid|Osasuna|85.1|9.7|5.2
+14|La Liga|Espanyol|Celta Vigo|37.3|29.3|33.4
+11|Ligue 1|Auxerre|Toulouse|22.7|25.6|51.7
+12|Ligue 1|PSG|Paris FC|67.5|18.1|14.4
+12|Ligue 1|Angers|Strasbourg|24.4|24.9|50.7
+12|Ligue 1|Brest|Troyes|54.3|24.9|20.8
+12|Ligue 1|Le Havre|Le Mans|34.6|27.5|37.9
+12|Ligue 1|Nice|Lens|41.5|25.8|32.7
+13|Ligue 1|Lorient|Lille|31.2|30|38.8
+13|Ligue 1|Rennes|Monaco|39.4|26.2|34.4
+13|Ligue 1|Lyon|Marseille|43.4|26.2|30.4
+12|Premier League|Fulham|Brentford|32|26.8|41.2
+12|Premier League|Ipswich|Newcastle|27.2|25.8|47
+12|Premier League|Liverpool|Leeds|52.9|24.8|22.3
+12|Premier League|Manchester City|Chelsea|61.2|20.3|18.5
+13|Premier League|Arsenal|Bournemouth|59.6|22.7|17.7
+13|Premier League|Brighton|Everton|58.2|22.9|18.9
+13|Premier League|Sunderland|Nottingham Forest|30.3|30.5|39.2
+13|Premier League|Coventry|Aston Villa|26.5|25.4|48.1
+13|Premier League|Crystal Palace|Manchester United|29|24.8|46.2
+14|Premier League|Hull|Tottenham|20.9|24.7|54.4
+11|Serie A|Udinese|Frosinone|30.1|25.2|44.7
+12|Serie A|Cagliari|Venezia|36.3|28.9|34.8
+12|Serie A|Lecce|Sassuolo|36.8|27.4|35.8
+12|Serie A|Como|Bologne|60.7|22.9|16.4
+13|Serie A|Lazio|Roma|27.1|26.6|46.3
+13|Serie A|Inter|Torino|78.8|13|8.2
+13|Serie A|Parme|Fiorentina|17|22.2|60.8
+13|Serie A|Naples|Milan|41.4|27.3|31.3
+14|Serie A|Atalanta|Genoa|52.8|24.6|22.6
+14|Serie A|Juventus|Monza|68.4|19|12.6
+11|Bundesliga|Hambourg|Schalke|40.9|26.9|32.2
+12|Bundesliga|Dortmund|Augsbourg|64.1|18.8|17.1
+12|Bundesliga|Stuttgart|Union Berlin|70|16.6|13.4
+12|Bundesliga|Cologne|Leipzig|26.5|22.7|50.8
+12|Bundesliga|Paderborn|Elversberg|41.1|25.3|33.6
+12|Bundesliga|Gladbach|Francfort|33.8|24.4|41.8
+13|Bundesliga|Mayence|Fribourg|39.5|26.6|33.9
+13|Bundesliga|Hoffenheim|Bayern|21.4|20.2|58.4
+13|Bundesliga|Brême|Leverkusen|26|22.6|51.4`.split("\n").map(l=>{const [d,lg,h,a,x,y,z]=l.split("|");return{d:"2026-12-"+d,lg,h,a,pw:[x/100,y/100,z/100],fx:1}});
+const LG0=["Liga","Serie A","Bundesliga","Ligue 1","Ligue 2","Eredivisie","Primeira Liga","Super League","Scottish Premiership","MLS","Ligue égyptienne","Saudi Pro League","Autre"];
+const LG=["UEFA Champions League","UEFA Europa League","UEFA Conference League","Copa Libertadores","Copa Sudamericana","CAF Champions League","CAF Confederation Cup","AFC Champions League Elite","Premier League","La Liga","Bundesliga","Serie A","Ligue 1","Eredivisie","Primeira Liga","Brasileirão Série A","UAE Pro League","Qatar Stars League","Autre"];
+let flt="Tous",sel=null;
+$("lg").innerHTML=LG.map(l=>`<option>${l}</option>`).join("");
+
+let store={};
+try{store=JSON.parse(localStorage.getItem("pf")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("pf",JSON.stringify(store))}catch(e){}};
+const iso=d=>d.toISOString().slice(0,10);
+const today=()=>{const n=new Date();return iso(new Date(n.getTime()-n.getTimezoneOffset()*6e4))};
+$("d").value=today();
+const pois=(k,l)=>{let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p};
+const cdf=(k,l)=>{let s=0;for(let i=0;i<=k;i++)s+=pois(i,l);return Math.min(s,1)};
+const over=(line,l)=>1-cdf(Math.floor(line),l);
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+const overN=(line,m)=>{const sd=Math.sqrt(m)*1.4;return 1-.5*(1+erf((line-m)/(sd*Math.SQRT2)))};
+function predict(m){
+let lh,la;if(m.pw){const T=2.7;let bs=0,be=9;for(let s=-3;s<=3;s+=.05){const a=(T+s)/2,b=(T-s)/2;let w=0,l=0;for(let i=0;i<9;i++)for(let j=0;j<9;j++){const p=pois(i,a)*pois(j,b);if(i>j)w+=p;else if(i<j)l+=p}const e=Math.abs(w-m.pw[0])+Math.abs(l-m.pw[2]);if(e<be){be=e;bs=s}}lh=(T+bs)/2;la=(T-bs)/2;m={...m,hc:5.2+bs*.2,ac:4.6-bs*.2,hs:12.5+bs*1.2,as:11.5-bs*1.2}}else{lh=Math.max(.2,(m.hgf+m.aga)/2*1.08);la=Math.max(.2,(m.agf+m.hga)/2*.92)}const L=lh+la;
+let w=0,x=0,l=0,btts=0;
+for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(i,lh)*pois(j,la);if(i>j)w+=p;else if(i==j)x+=p;else l+=p;if(i>0&&j>0)btts+=p}
+const C=[],add=(cat,n,p)=>{if(p>.03&&p<.985)C.push({cat,n,p})};
+add("res",`Victoire ${m.h}`,w);add("res","Match nul",x);add("res",`Victoire ${m.a}`,l);
+add("dc",`Double chance : ${m.h} ou nul`,w+x);add("dc",`Double chance : ${m.a} ou nul`,l+x);add("dc",`Double chance : ${m.h} ou ${m.a}`,w+l);
+[1.5,2.5,3.5].forEach(v=>{add("but",`Plus de ${v} buts`,over(v,L));add("but",`Moins de ${v} buts`,1-over(v,L))});
+add("btts","Les deux équipes marquent",btts);add("btts","Une équipe ne marque pas",1-btts);
+const l1=.45*L,l2=.55*L,p1=1-Math.exp(-l1),p2=1-Math.exp(-l2);
+add("mt","But en 1re mi-temps",p1);add("mt","But en 2e mi-temps",p2);add("mt","But dans chaque mi-temps",p1*p2);
+let g2=0;for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(j>i)g2+=pois(i,l1)*pois(j,l2);
+add("mt","Plus de buts en 2e mi-temps qu’en 1re",g2);
+add("mt","Plus de 0,5 but en 1re mi-temps",p1);
+const cm=m.hc+m.ac,sm=m.hs+m.as,cb=Math.floor(cm)+.5,sb=Math.floor(sm)+.5;
+[-2,-1,0,1,2].forEach(d=>{add("cor",`Plus de ${(cb+d).toString().replace(".",",")} corners`,over(cb+d,cm));add("cor",`Moins de ${(cb+d).toString().replace(".",",")} corners`,1-over(cb+d,cm))});
+[-4,-2,0,2,4].forEach(d=>{add("tir",`Plus de ${(sb+d).toString().replace(".",",")} tirs`,overN(sb+d,sm));add("tir",`Moins de ${(sb+d).toString().replace(".",",")} tirs`,1-overN(sb+d,sm))});
+C.sort((a,b)=>b.p-a.p);
+const cnt={},pick=[];
+for(const c of C){if(pick.length>=7)break;if((cnt[c.cat]||0)>=(c.cat=="res"||c.cat=="dc"?1:2))continue;cnt[c.cat]=(cnt[c.cat]||0)+1;pick.push(c)}
+return{pick,lh,la,w,x,l,hc:m.hc,ac:m.ac,hs:m.hs,as:m.as}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nfx=()=>FX.filter(m=>m.d==$("d").value).length;
+const all=()=>[...FX.filter(m=>m.d==$("d").value).map(m=>({...m})),...(store[$("d").value]||[])];
+const rk=p=>p>=.72?["ok","Fiable"]:p>=.55?["mid","Moyen"]:p>=.4?["hi","Risqué"]:["bad","Très risqué"];
+const pb=v=>`<b class="v ${rk(v)[0]}">${Math.round(v*100)}%</b>`;
+const pc=v=>Math.round(v*100)+"%",f1=v=>v.toFixed(1).replace(".",",");
+function team(r,m){
+let bi=0,bj=0,bp=0;for(let i=0;i<7;i++)for(let j=0;j<7;j++){const p=pois(i,r.lh)*pois(j,r.la);if(p>bp){bp=p;bi=i;bj=j}}
+const T=(n,g,c,sh)=>{const sot=sh*.34,lc=Math.max(.5,Math.round(c)-.5),ls=Math.max(.5,Math.round(sot)-.5);
+return `<div class="tb"><h3>${esc(n)}</h3><div><span>Buts attendus</span><b>${f1(g)}</b></div><div><span>Marque 1+ but</span>${pb(1-Math.exp(-g))}</div><div><span>Marque 2+ buts</span>${pb(over(1.5,g))}</div><div><span>Marque 3+ buts</span>${pb(over(2.5,g))}</div><div><span>Corners attendus</span><b>${f1(c)}</b></div><div><span>+${String(lc).replace(".",",")} corners</span>${pb(over(lc,c))}</div><div><span>Tirs cadrés attendus</span><b>${f1(sot)}</b></div><div><span>+${String(ls).replace(".",",")} tirs cadrés</span>${pb(over(ls,sot))}</div></div>`};
+return `<div class="h3">Qui gagne ?</div><div class="p ${rk(r.w)[0]}"><div><span>Victoire ${esc(m.h)}</span>${pb(r.w)}</div><div class="bar"><i style="width:${r.w*100}%"></i></div></div><div class="p ${rk(r.x)[0]}"><div><span>Match nul</span>${pb(r.x)}</div><div class="bar"><i style="width:${r.x*100}%"></i></div></div><div class="p ${rk(r.l)[0]}"><div><span>Victoire ${esc(m.a)}</span>${pb(r.l)}</div><div class="bar"><i style="width:${r.l*100}%"></i></div></div><div class="h3">Détail par équipe · score le plus probable ${bi}-${bj}</div><div class="g2">${T(m.h,r.lh,r.hc,r.hs)}${T(m.a,r.la,r.ac,r.as)}</div><div class="h3">Les 7 meilleurs pronostics</div>`}
+function picks(r){return r.pick.map((p,k)=>`<div class="p ${rk(p.p)[0]}"><div><span>${k+1}. ${esc(p.n)} <em class="bd ${rk(p.p)[0]}">${rk(p.p)[1]}</em></span><b>${Math.round(p.p*100)}%</b></div><div class="bar"><i style="width:${p.p*100}%"></i></div><div class="c">Cote équivalente ≈ ${(1/p.p).toFixed(2)}</div></div>`).join("")}
+function render(){
+const day=$("d").value,ms=all().map((m,i)=>({...m,i})).filter(m=>flt=="Tous"||m.lg==flt);
+$("chips").innerHTML=["Tous",...LG].map(l=>`<button class="chip ${l==flt?"on":""}" data-l="${l}">${l}</button>`).join("");
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{flt=b.dataset.l;sel=null;render()});
+if(sel!==null&&all()[sel]){const m=all()[sel],r=predict(m);
+$("chips").style.display="none";
+$("list").innerHTML=`<button class="back" id="bk">‹ Retour aux matchs</button><div class="m"><div class="t"><span>${esc(m.h)}</span><span>vs</span><span>${esc(m.a)}</span></div><div class="s">${esc(m.lg||"")} · buts attendus ${r.lh.toFixed(1)} – ${r.la.toFixed(1)}</div>${team(r,m)}${picks(r)}</div>`;
+$("bk").onclick=()=>{sel=null;render()};return}
+sel=null;$("chips").style.display="";
+if(!ms.length){$("list").innerHTML='<p class="note">Aucun match pour ce filtre à cette date.</p>';return}
+let out="";
+LG.forEach(l=>{const g=ms.filter(m=>(m.lg||"Autre")==l);if(!g.length)return;
+out+=`<div class="lg">${l}</div>`+g.map(m=>{const r=predict(m),t=r.pick[0];
+return `<div class="m go" data-i="${m.i}"><div class="t"><span>${esc(m.h)}</span><span>vs</span><span>${esc(m.a)}</span></div><div class="s">${m.fx?"Match réel":"Mon match"} · voir les 7 pronostics ›</div><div class="c" style="margin-bottom:6px">${esc(m.h)} ${pc(r.w)} · Nul ${pc(r.x)} · ${esc(m.a)} ${pc(r.l)} · buts attendus ${f1(r.lh)} – ${f1(r.la)}</div><div class="top"><span>Meilleur pronostic : ${esc(t.n)}</span><b class="v ${rk(t.p)[0]}">${Math.round(t.p*100)}% · ${rk(t.p)[1]}</b></div>${m.fx?"":`<button class="del" data-x="${m.i-nfx()}">Supprimer</button>`}</div>`}).join("")});
+$("list").innerHTML=out;
+document.querySelectorAll(".m.go").forEach(c=>c.onclick=e=>{if(e.target.dataset.x!==undefined)return;sel=+c.dataset.i;render();scrollTo(0,0)});
+document.querySelectorAll(".del").forEach(b=>b.onclick=()=>{store[day].splice(+b.dataset.x,1);save();render()})}
+const shift=n=>{sel=null;const d=new Date($("d").value+"T12:00:00");d.setDate(d.getDate()+n);$("d").value=iso(d);render()};
+const shift2=shift;$("pv").onclick=()=>shift(-1);$("nx").onclick=()=>shift(1);$("td").onclick=()=>{$("d").value=today();render()};$("d").onchange=render;
+$("add").onclick=()=>{const g=id=>parseFloat($(id).value)||0,day=$("d").value;
+if(!$("h").value.trim()||!$("a").value.trim())return;
+(store[day]=store[day]||[]).push({h:$("h").value.trim(),a:$("a").value.trim(),lg:$("lg").value,hgf:g("hgf"),agf:g("agf"),hga:g("hga"),aga:g("aga"),hc:g("hc"),ac:g("ac"),hs:g("hs"),as:g("as")});
+save();$("h").value=$("a").value="";render()};
+let smp=null;
+$("est").onclick=async()=>{const h=$("h").value.trim(),a=$("a").value.trim(),b=$("est");
+if(!h||!a){b.textContent="Saisis d’abord les deux équipes";return}
+try{smp=smp||await claude.use("sample");if(!smp){b.textContent="Estimation indisponible ici";return}
+b.textContent="Estimation en cours…";
+const r=await smp.json(`Match de football : ${h} (domicile) vs ${a} (extérieur), compétition ${$("lg").value}. Estime leurs moyennes récentes par match. Réponds uniquement par un objet JSON de nombres : {"hgf":buts marqués dom.,"agf":buts marqués ext.,"hga":buts encaissés dom.,"aga":buts encaissés ext.,"hc":corners dom.,"ac":corners ext.,"hs":tirs dom.,"as":tirs ext.}`);
+["hgf","agf","hga","aga","hc","ac","hs","as"].forEach(k=>{if(isFinite(r[k]))$(k).value=(+r[k]).toFixed(1)});
+b.textContent="✨ Stats estimées — relancer"}catch(e){b.textContent="Estimation impossible — saisis les stats à la main"}};
+render();
+</script>
+</body>
+</html>
